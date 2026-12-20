@@ -1,0 +1,31 @@
+name: Deploy
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - name: Pobierz pliki aplikacji
+        run: |
+          mkdir site
+          curl -sSL https://codeload.github.com/jellonek69-hub/protokol-ogledziny/tar.gz/refs/heads/plan-treningowy-app | tar -xz --strip-components=1 -C site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: d
+        uses: actions/deploy-pages@v4
